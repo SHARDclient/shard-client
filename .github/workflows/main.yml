@@ -1,0 +1,28 @@
+name: Installer bauen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pakete installieren
+        run: npm install --no-audit --no-fund
+      - name: Electron sicherstellen
+        run: node node_modules/electron/install.js
+      - name: Installer bauen
+        run: npx electron-builder --win nsis --publish never
+      - name: Download-Seite erstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Shard Client v1.0.${{ github.run_number }}
+          files: dist/Shard-Setup.exe
